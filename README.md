@@ -1,79 +1,86 @@
-# CrewAI Travel Planner
+Tech Newsletter CrewAI Project
 
-A beginner-friendly Python project that asks for a city and uses a CrewAI agent to suggest exactly three places to visit. Each suggestion includes a brief reason to visit and a practical tip.
+A two-agent CrewAI project that searches for recent technology news and turns the findings into a concise five-line newsletter.
 
-## What this project demonstrates
+## What the crew does
 
-- Creating a CrewAI `Agent` with a role, goal, and backstory
-- Giving the agent a clearly defined `Task` and expected output
-- Combining the agent and task into a `Crew`
-- Passing user input to the task with `crew.kickoff()`
-- Using `verbose=True` to see the agent's progress
-- Loading configuration from a local `.env` file instead of hard-coding an API key
+1. The **Researcher** uses `SerperDevTool` to search the web for three recent technology stories.
+2. The Researcher task returns each story's headline, publisher, publication date, factual summary, and direct article URL.
+3. The **Writer** uses the research passed to its task and formats it as a five-line newsletter. It has no search tool.
+4. The crew runs the tasks in order with `Process.sequential` and returns the Writer's result when `crew.kickoff()` is called.
 
-## Requirements
-
-- Python 3.10 or later
-- An OpenAI API key
-- Command Prompt on Windows (commands below)
-
-## Setup on Windows
-
-Open Command Prompt and move into the project folder. Since this folder name contains a space, put it in quotes:
-
-```cmd
-cd "Assignment_WK4_Day3_Travel Agent"
-```
-
-Create and activate a virtual environment, then install the dependencies:
-
-```cmd
-python -m venv venv
-venv\Scripts\activate.bat
-pip install crewai python-dotenv
-```
-
-## Environment variables
-
-Create a file named `.env` in the project folder:
-
-```env
-OPENAI_API_KEY=your-openai-api-key
-MODEL=openai/gpt-4o-mini
-```
-
-Replace the placeholder with your own key. Keep `.env` private and do not commit it to GitHub.
-
-Add a `.gitignore` file in the project folder with:
-
-```gitignore
-.env
-venv/
-__pycache__/
-```
-
-## Run the planner
-
-With the virtual environment active, run:
-
-```cmd
-python travel_planner.py
-```
-
-Enter a city when prompted. The agent will show its progress in the terminal and then return a concise numbered list of three places to visit.
+The handoff is explicit: the Writer task uses `context=[find]` to receive the Researcher task's result. Sequential order controls when tasks run; `context` supplies the prior task's output.
 
 ## Project files
 
-```text
-travel_planner.py   Main CrewAI travel planner script
-.env                Local API key and model settings (keep private)
-.gitignore          Excludes private settings and generated files from Git
+- `news_crew.py` — agent, task, tool, crew, and execution setup.
+- `.env` — optional local environment settings. Do not commit this file or share its contents.
+
+## Requirements
+
+- Python and the project's virtual environment
+- CrewAI with its tools
+- An OpenAI API key
+- A Serper API key
+- A model name accepted by your CrewAI setup
+
+## Setup in Windows Command Prompt
+
+Open CMD in the project folder and activate the virtual environment:
+
+```cmd
+venv\Scripts\activate
 ```
 
-## Example output format
+Install CrewAI and its tools:
+
+```cmd
+python -m pip install "crewai[tools]"
+```
+
+Set the required environment variables in that same CMD window. Replace each placeholder with your own value. Do not paste real keys into this README or commit them to GitHub.
+
+```cmd
+set OPENAI_API_KEY=your-openai-api-key
+set SERPER_API_KEY=your-serper-api-key
+set MODEL=your-model-name
+```
+
+These `set` values last only for the current CMD window. If the project instead reads settings from a `.env` file, use plain `NAME=value` entries, for example `SERPER_API_KEY=your-key`; do not put CMD syntax such as `set` or `export` in `.env`.
+
+## Run
+
+From the folder containing `news_crew.py`, with the virtual environment active and the environment variables set, run:
+
+```cmd
+python news_crew.py
+```
+
+Verbose output shows the crew's activity. The final newsletter should contain exactly five lines:
 
 ```text
-1. Place name — brief reason to visit; practical tip
-2. Place name — brief reason to visit; practical tip
-3. Place name — brief reason to visit; practical tip
+Tech in 5 lines
+1. Publisher | publication date: concise story
+2. Publisher | publication date: concise story
+3. Publisher | publication date: concise story
+Why it matters: one concise takeaway
 ```
+
+The Researcher task should request recent, distinct stories and require publication dates and direct source URLs. Review the source dates and claims before using the result.
+
+## Concepts demonstrated
+
+- **Agent:** A specialist defined by its role, goal, and backstory.
+- **Tool:** `SerperDevTool` gives the Researcher web search capability; the Writer has no tools.
+- **Task:** A defined assignment with an expected output and a responsible agent.
+- **Context:** `context=[find]` passes the Researcher's result to the Writer.
+- **Crew:** Coordinates the agents and tasks, applies the execution process, and returns the final task result.
+- **Sequential process:** `Process.sequential` runs the Researcher task before the Writer task.
+- **Kickoff:** `crew.kickoff()` starts the workflow.
+
+## Troubleshooting
+
+- **Missing environment variable:** Set `OPENAI_API_KEY`, `SERPER_API_KEY`, and `MODEL` in the same CMD window used to run the script.
+- **`python-dotenv` cannot parse a line:** Check `.env` syntax. Use `NAME=value`; remove CMD prompts and `set`/`export` commands.
+- **Search fails:** Confirm the Serper key is set and valid. Keep it private.
+- **No recent or distinct stories:** Review the Researcher's verbose task result and verify each source page's publication date and URL.
